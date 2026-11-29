@@ -13,6 +13,25 @@ library release line.
 
 ## [Unreleased]
 
+### Added
+
+- **`definition.json`:** `minContrast` on color groups. It maps the names of
+  other color groups to a minimum WCAG 2.1 contrast ratio (more than 1, up to
+  21). The color is still picked at random, but only from the candidates that
+  keep every minimum. If none does, the candidates that come closest are used.
+
+  Core 11.0 does not know the rule. Depending on the language and the installed
+  schema version, it rejects a definition that uses `minContrast` or ignores the
+  field and renders other colors. Such a definition needs core 11.1 or newer.
+
+### Fixed
+
+- **`definition.json`:** The descriptions of `notEqualTo` and `contrastTo` said
+  that renderers reject configurations they cannot satisfy at load time. They
+  now say what renderers do. If `notEqualTo` excludes every candidate, the rule
+  is ignored, and a circular reference is reported when a color that is part of
+  it is resolved.
+
 ## [3.0.0] - 2026-11-25
 
 The first stable release of the 3.x line, for DiceBear 11. It is the same as
