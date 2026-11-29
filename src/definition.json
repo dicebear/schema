@@ -1441,7 +1441,7 @@
             "maxItems": 128
           },
           "notEqualTo": {
-            "description": "A list of other color names. The selected color value must differ from the color values selected in those colors. The schema does not prevent cycles (e.g. `a` notEqualTo `b` and `b` notEqualTo `a`); renderers resolve palettes in definition order and must reject unsatisfiable configurations at load time.",
+            "description": "A list of other color names. The selected color value must differ from the color values selected in those colors. If no candidate differs from all of them, the rule is ignored and every candidate stays available. The schema does not prevent cycles (e.g. `a` notEqualTo `b` and `b` notEqualTo `a`); renderers report a cycle when they resolve one of its colors.",
             "type": "array",
             "items": {
               "$ref": "#/definitions/colorName"
@@ -1449,8 +1449,22 @@
             "maxItems": 64
           },
           "contrastTo": {
-            "description": "The name of another color. When specified, the PRNG is not used for selection — instead, the color value with the highest contrast against the selected color value of the referenced color is chosen. The schema does not prevent cycles (e.g. `a` contrastTo `b` and `b` contrastTo `a`); renderers resolve palettes in definition order and must reject unsatisfiable configurations at load time.",
+            "description": "The name of another color. When specified, the PRNG is not used for selection — instead, the color value with the highest contrast against the selected color value of the referenced color is chosen. The schema does not prevent cycles (e.g. `a` contrastTo `b` and `b` contrastTo `a`); renderers report a cycle when they resolve one of its colors.",
             "$ref": "#/definitions/colorName"
+          },
+          "minContrast": {
+            "description": "Minimum WCAG 2.1 contrast ratio this color should keep to the colors selected in other color groups, keyed by the name of the group. A candidate has to meet all of them. If none does, the candidates that come closest are used.",
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/definitions/colorName"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 1,
+              "maximum": 21
+            },
+            "minProperties": 1,
+            "maxProperties": 64
           }
         },
         "required": ["values"],

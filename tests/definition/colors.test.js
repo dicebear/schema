@@ -112,6 +112,60 @@ describe("definition.json colors", () => {
     });
   });
 
+  describe("minContrast", () => {
+    const withMinContrast = (hair) =>
+      withCanvas({
+        colors: {
+          skin: { values: ["#ffffff"] },
+          hair: { values: ["#000000"], ...hair },
+        },
+      });
+
+    const references = (count) =>
+      Object.fromEntries(
+        Array.from({ length: count }, (_, i) => [`color${i}`, 2]),
+      );
+
+    const valid = [
+      ["no field", {}],
+      ["a ratio with a fraction", { minContrast: { skin: 1.4 } }],
+      ["a ratio just above 1", { minContrast: { skin: 1.0001 } }],
+      ["the highest possible ratio", { minContrast: { skin: 21 } }],
+      ["an integer", { minContrast: { skin: 2 } }],
+      ["two references", { minContrast: { skin: 1.4, background: 3 } }],
+      ["an unknown color group", { minContrast: { nothing: 2 } }],
+      ["64 references", { minContrast: references(64) }],
+    ];
+
+    const invalid = [
+      ["an empty object", { minContrast: {} }],
+      ["a ratio of 1", { minContrast: { skin: 1 } }],
+      ["a ratio of 0", { minContrast: { skin: 0 } }],
+      ["a negative ratio", { minContrast: { skin: -2 } }],
+      ["a ratio above 21", { minContrast: { skin: 21.1 } }],
+      ["a string as ratio", { minContrast: { skin: "1.4" } }],
+      ["null as ratio", { minContrast: { skin: null } }],
+      ["null", { minContrast: null }],
+      ["an array", { minContrast: ["skin"] }],
+      ["a number", { minContrast: 1.4 }],
+      ["a name that starts with uppercase", { minContrast: { Skin: 2 } }],
+      ["a name with a trailing newline", { minContrast: { "skin\n": 2 } }],
+      ["65 references", { minContrast: references(65) }],
+    ];
+
+    for (const [name, hair] of valid) {
+      it(`accepts ${name}`, () => {
+        assert.equal(validate(withMinContrast(hair)), true);
+      });
+    }
+
+    for (const [name, hair] of invalid) {
+      it(`rejects ${name}`, () => {
+        assert.equal(validate(withMinContrast(hair)), false);
+      });
+    }
+  });
+
   describe("additionalProperties", () => {
     it("rejects additional property in color group", () => {
       const data = withCanvas({
