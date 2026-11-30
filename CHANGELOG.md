@@ -13,6 +13,8 @@ library release line.
 
 ## [Unreleased]
 
+The first stable release with `minContrast`. It is the same as 3.1.0-rc.1.
+
 ## [3.1.0-rc.1] - 2026-11-29
 
 ### Added
