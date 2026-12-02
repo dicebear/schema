@@ -1062,6 +1062,16 @@
                 },
                 "uniqueItems": true,
                 "maxItems": 32
+              },
+              "hides": {
+                "description": "Optional names of components this variant hides. While the variant is rendered, every reference to a listed component renders nothing, wherever it sits. The name of a base component also hides its aliases, the name of an alias hides only that alias. Hiding takes precedence over the render options and changes no other random pick. Renderers reject names that are not components of the style, a variant that hides its own component, and a component that both hides and is hidden.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/componentName"
+                },
+                "minItems": 1,
+                "uniqueItems": true,
+                "maxItems": 64
               }
             },
             "required": ["elements"],

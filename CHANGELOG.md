@@ -13,6 +13,19 @@ library release line.
 
 ## [Unreleased]
 
+### Added
+
+- **`definition.json`:** `hides` on component variants. It lists components
+  that the variant hides, so a headscarf can hide the beard that would
+  otherwise be drawn over it. The name of a base component also hides its
+  aliases, hiding takes precedence over the render options, and it changes no
+  other random pick.
+
+  Core 11.1 does not know the field. Depending on the language and the
+  installed schema version, it rejects a definition that uses `hides` or
+  ignores the field and draws the hidden components. Such a definition needs
+  core 11.2 or newer.
+
 ## [3.1.0] - 2026-11-30
 
 The first stable release with `minContrast`. It is the same as 3.1.0-rc.1.
