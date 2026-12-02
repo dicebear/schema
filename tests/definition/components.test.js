@@ -496,6 +496,94 @@ describe("definition.json components", () => {
         );
       });
     });
+
+    describe("hides", () => {
+      const withHides = (hides) =>
+        makeComponent({ variants: { round: { elements: [], hides } } });
+
+      it("accepts a single component name", () => {
+        assertValid(withHides(["facialHair"]));
+      });
+
+      it("accepts several component names", () => {
+        assertValid(withHides(["facialHair", "earrings", "hearingAid"]));
+      });
+
+      it("accepts names the schema cannot resolve (renderers check them)", () => {
+        assertValid(withHides(["notDefinedHere"]));
+      });
+
+      it("accepts a variant carrying weight, tags and hides", () => {
+        assertValid(
+          makeComponent({
+            variants: {
+              round: {
+                elements: [],
+                weight: 2,
+                tags: ["headwear:headscarf"],
+                hides: ["facialHair"],
+              },
+            },
+          }),
+        );
+      });
+
+      it("accepts the maxItems boundary (64 names)", () => {
+        assertValid(
+          withHides(Array.from({ length: 64 }, (_, i) => `part${i}`)),
+        );
+      });
+
+      it("accepts a name at the maxLength boundary (64 chars)", () => {
+        assertValid(withHides(["a".repeat(64)]));
+      });
+
+      it("rejects an empty list (minItems)", () => {
+        assertInvalid(withHides([]));
+      });
+
+      it("rejects duplicate names (uniqueItems)", () => {
+        assertInvalid(withHides(["facialHair", "facialHair"]));
+      });
+
+      it("rejects more than 64 names (maxItems)", () => {
+        assertInvalid(
+          withHides(Array.from({ length: 65 }, (_, i) => `part${i}`)),
+        );
+      });
+
+      it("rejects a name exceeding maxLength (64)", () => {
+        assertInvalid(withHides(["a".repeat(65)]));
+      });
+
+      it("rejects a name starting with uppercase", () => {
+        assertInvalid(withHides(["FacialHair"]));
+      });
+
+      it("rejects a name starting with a digit", () => {
+        assertInvalid(withHides(["1beard"]));
+      });
+
+      it("rejects a name with a hyphen", () => {
+        assertInvalid(withHides(["facial-hair"]));
+      });
+
+      it("rejects a tag instead of a name", () => {
+        assertInvalid(withHides(["facialHair:beard"]));
+      });
+
+      it("rejects a non-string name", () => {
+        assertInvalid(withHides([1]));
+      });
+
+      it("rejects hides as a non-array", () => {
+        assertInvalid(
+          makeComponent({
+            variants: { round: { elements: [], hides: "facialHair" } },
+          }),
+        );
+      });
+    });
   });
 
   describe("aliases (extends)", () => {

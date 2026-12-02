@@ -11,7 +11,7 @@ This package exports two JSON Schemas (Draft 07):
 Validates avatar style definitions: the files that describe how a DiceBear avatar style is structured. A definition includes:
 
 - **`canvas`** _(required)_: The SVG canvas dimensions and root element tree
-- **`components`**: Named, reusable SVG components with variants. At render time, a PRNG selects one variant per component. Components can also be declared as aliases of another component via `extends`, producing an independently-randomized instance.
+- **`components`**: Named, reusable SVG components with variants. At render time, a PRNG selects one variant per component. Components can also be declared as aliases of another component via `extends`, producing an independently-randomized instance. A variant can hide other components with `hides`, for example a headscarf that hides the beard.
 - **`colors`**: Named color palettes. Colors can define constraints such as `notEqualTo` (must differ from another color), `contrastTo` (picks the highest-contrast value) or `minContrast` (keeps a minimum contrast ratio to other colors).
 - **`attributes`**: Global SVG attributes applied to the root `<svg>` element
 - **`meta`**: License, creator, and source metadata
