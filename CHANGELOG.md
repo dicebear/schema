@@ -13,6 +13,8 @@ library release line.
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-17
+
 ### Security
 
 - **Injection filter:** `image()`, `image-set()`, `-webkit-image-set()` and
@@ -189,7 +191,8 @@ First stable release of the DiceBear style definition schema.
 - Distribution via npm and Composer (Packagist), plus a CDN with automatic
   versioning.
 
-[Unreleased]: https://github.com/dicebear/schema/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/dicebear/schema/compare/v1.6.2...HEAD
+[1.6.2]: https://github.com/dicebear/schema/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/dicebear/schema/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/dicebear/schema/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/dicebear/schema/compare/v1.5.0...v1.5.1
