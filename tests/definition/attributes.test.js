@@ -109,6 +109,32 @@ describe("definition.json $defs/attributes", () => {
       assert.equal(validate({ d: "foo url(#ref) bar" }), true);
     });
 
+    // These functions take a URL as a plain string, without url(), so the url
+    // pattern never sees it. They are rejected with any argument.
+    for (const [label, value] of [
+      ["image-set()", 'image-set("https://evil.example/a.png" 1x)'],
+      [
+        "-webkit-image-set()",
+        "-webkit-image-set('https://evil.example/a.png' 1x)",
+      ],
+      ["image()", 'image("https://evil.example/a.png")'],
+      ["src()", 'src("https://evil.example/a.png")'],
+      ["upper-case IMAGE-SET()", 'IMAGE-SET("https://evil.example/a.png" 1x)'],
+      ["image-set() with a fragment", 'image-set("#ref" 1x)'],
+      [
+        "image-set() with a data URL",
+        'image-set("data:image/png;base64,AAAA" 1x)',
+      ],
+    ]) {
+      it(`rejects mask with ${label}`, () => {
+        assert.equal(validate({ mask: value }), false);
+      });
+    }
+
+    it("accepts image and src as plain words", () => {
+      assert.equal(validate({ class: "image src image-set" }), true);
+    });
+
     it("rejects fill with javascript: URI", () => {
       assert.equal(validate({ fill: "javascript:alert(1)" }), false);
     });
@@ -147,6 +173,27 @@ describe("definition.json $defs/attributes", () => {
 
       it(`rejects expression() behind a ${name}`, () => {
         assert.equal(validate({ fill: `expression${sep}(alert(1))` }), false);
+      });
+
+      it(`rejects image() behind a ${name}`, () => {
+        assert.equal(
+          validate({ mask: `image${sep}("https://evil.example")` }),
+          false,
+        );
+      });
+
+      it(`rejects image-set() behind a ${name}`, () => {
+        assert.equal(
+          validate({ mask: `image-set${sep}("https://evil.example" 1x)` }),
+          false,
+        );
+      });
+
+      it(`rejects src() behind a ${name}`, () => {
+        assert.equal(
+          validate({ mask: `src${sep}("https://evil.example")` }),
+          false,
+        );
       });
 
       it(`rejects an external url() behind a ${name}`, () => {
