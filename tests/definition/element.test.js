@@ -343,6 +343,17 @@ describe("definition.json $defs/element", () => {
       );
     });
 
+    it("accepts style element with image and src in names and properties", () => {
+      assert.equal(
+        validate(
+          styleWithCss(
+            ".image, .src { image-rendering: pixelated; fill: red; }",
+          ),
+        ),
+        true,
+      );
+    });
+
     it("accepts style element with multiple safe text children", () => {
       assert.equal(
         validate(styleWithCss(".a { fill: red; }", ".b { stroke: blue; }")),
@@ -389,6 +400,26 @@ describe("definition.json $defs/element", () => {
       [
         "CSS escape sequence (backslash)",
         ".cls { background: \\75\\72\\6C(https://evil.com); }",
+      ],
+      [
+        "image-set() with a string URL",
+        '.cls { background: image-set("https://evil.com/track" 1x); }',
+      ],
+      [
+        "-webkit-image-set() with a string URL",
+        ".cls { background: -webkit-image-set('https://evil.com/track' 1x); }",
+      ],
+      [
+        "image() with a string URL",
+        '.cls { background: image("https://evil.com/track"); }',
+      ],
+      [
+        "src() with a string URL",
+        '.cls { background: src("https://evil.com/track"); }',
+      ],
+      [
+        "image-set() inside @media",
+        '@media (min-width: 1px) { .cls { background: image-set("https://evil.com/track" 1x); } }',
       ],
     ]) {
       it(`rejects style element with ${label} in text child`, () => {

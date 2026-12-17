@@ -13,6 +13,13 @@ library release line.
 
 ## [Unreleased]
 
+### Security
+
+- **Injection filter:** `image()`, `image-set()`, `-webkit-image-set()` and
+  `src()` are rejected now. They take a URL as a plain string, without `url(`,
+  so an external address got past the filter. Thanks to Tran Do Duy Quang for
+  the report.
+
 ## [1.6.1] - 2026-08-30
 
 ## [1.6.0] - 2026-08-30
