@@ -35,10 +35,12 @@ jobs:
         id: npm-tag
         run: |
           VERSION=$(node -p "require('./package.json').version")
+          # This is the 1.x maintenance line. A stable 1.x release must not
+          # take over `latest` from the current major on npm.
           if [[ "$VERSION" == *-* ]]; then
             echo "tag=next" >> "$GITHUB_OUTPUT"
           else
-            echo "tag=latest" >> "$GITHUB_OUTPUT"
+            echo "tag=v1-lts" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish
