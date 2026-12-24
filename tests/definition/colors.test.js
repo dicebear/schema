@@ -166,6 +166,107 @@ describe("definition.json colors", () => {
     }
   });
 
+  describe("derived colors", () => {
+    const withDerived = (light) =>
+      withCanvas({
+        colors: { icon: { values: ["#a43b38"] }, light },
+      });
+
+    const valid = [
+      ["the required fields", { derivedFrom: "icon", lightness: 0.5 }],
+      ["an integer", { derivedFrom: "icon", lightness: 1 }],
+      ["the lowest lightness", { derivedFrom: "icon", lightness: -1 }],
+      ["no change", { derivedFrom: "icon", lightness: 0 }],
+      ["the lowest chroma", { derivedFrom: "icon", lightness: 0.5, chroma: 0 }],
+      [
+        "the highest chroma",
+        { derivedFrom: "icon", lightness: 0.5, chroma: 2 },
+      ],
+      [
+        "a target",
+        { derivedFrom: "icon", lightness: 0.5, toward: "background" },
+      ],
+      [
+        "a target with a lightness of 0",
+        { derivedFrom: "icon", lightness: 0, toward: "background" },
+      ],
+      [
+        "all fields",
+        {
+          derivedFrom: "icon",
+          toward: "background",
+          lightness: 0.5,
+          chroma: 0.75,
+        },
+      ],
+      ["an unknown source", { derivedFrom: "nothing", lightness: 0.5 }],
+    ];
+
+    const invalid = [
+      ["a missing lightness", { derivedFrom: "icon" }],
+      ["a missing source", { lightness: 0.5 }],
+      ["a lightness above 1", { derivedFrom: "icon", lightness: 1.1 }],
+      ["a lightness below -1", { derivedFrom: "icon", lightness: -1.1 }],
+      ["a string as lightness", { derivedFrom: "icon", lightness: "0.5" }],
+      ["null as lightness", { derivedFrom: "icon", lightness: null }],
+      [
+        "a string as chroma",
+        { derivedFrom: "icon", lightness: 0.5, chroma: "1" },
+      ],
+      [
+        "a negative chroma",
+        { derivedFrom: "icon", lightness: 0.5, chroma: -0.1 },
+      ],
+      [
+        "a chroma above 2",
+        { derivedFrom: "icon", lightness: 0.5, chroma: 2.1 },
+      ],
+      [
+        "a negative lightness with a target",
+        { derivedFrom: "icon", lightness: -0.5, toward: "background" },
+      ],
+      [
+        "a source that starts with uppercase",
+        { derivedFrom: "Icon", lightness: 0.5 },
+      ],
+      [
+        "a target that starts with uppercase",
+        { derivedFrom: "icon", lightness: 0.5, toward: "Background" },
+      ],
+      ["null as target", { derivedFrom: "icon", lightness: 0.5, toward: null }],
+      ["a list of sources", { derivedFrom: ["icon"], lightness: 0.5 }],
+      [
+        "values next to a source",
+        { derivedFrom: "icon", lightness: 0.5, values: ["#ff0000"] },
+      ],
+      [
+        "a constraint on a derived color",
+        {
+          derivedFrom: "icon",
+          lightness: 0.5,
+          minContrast: { background: 2 },
+        },
+      ],
+      ["a lightness on a palette", { values: ["#ff0000"], lightness: 0.5 }],
+      [
+        "an additional property",
+        { derivedFrom: "icon", lightness: 0.5, hue: 1 },
+      ],
+    ];
+
+    for (const [name, light] of valid) {
+      it(`accepts ${name}`, () => {
+        assert.equal(validate(withDerived(light)), true);
+      });
+    }
+
+    for (const [name, light] of invalid) {
+      it(`rejects ${name}`, () => {
+        assert.equal(validate(withDerived(light)), false);
+      });
+    }
+  });
+
   describe("additionalProperties", () => {
     it("rejects additional property in color group", () => {
       const data = withCanvas({

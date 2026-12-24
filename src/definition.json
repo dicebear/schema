@@ -8,7 +8,7 @@
       "maxLength": 64
     },
     "colorName": {
-      "description": "A reference to a color palette defined in the top-level `colors` section.",
+      "description": "A reference to a color defined in the top-level `colors` section.",
       "allOf": [
         {
           "$ref": "#/definitions/camelCaseName"
@@ -53,20 +53,20 @@
       "maxLength": 9
     },
     "colorValue": {
-      "description": "A color value for `fill`, `stroke`, `stop-color`, and other color attributes. Either a plain string (any CSS color format — named color, hex, `rgb()`, `oklch()`, `color-mix()`, local paint server reference `url(#id)`, etc.) or an object referencing a named color palette defined in the top-level `colors` section. CSS color syntax is not validated; invalid colors are the browser's problem.",
+      "description": "A color value for `fill`, `stroke`, `stop-color`, and other color attributes. Either a plain string (any CSS color format — named color, hex, `rgb()`, `oklch()`, `color-mix()`, local paint server reference `url(#id)`, etc.) or an object referencing a named color defined in the top-level `colors` section. CSS color syntax is not validated; invalid colors are the browser's problem.",
       "anyOf": [
         {
           "$ref": "#/definitions/attributeString"
         },
         {
-          "description": "A reference to a named color palette. At render time, the PRNG selects a color value from the referenced palette.",
+          "description": "A reference to a named color. At render time it stands for the color value picked from its palette or calculated from another color.",
           "type": "object",
           "properties": {
             "type": {
               "const": "color"
             },
             "name": {
-              "description": "The name of the color palette to reference.",
+              "description": "The name of the color to reference.",
               "$ref": "#/definitions/colorName"
             }
           },
@@ -74,6 +74,86 @@
           "additionalProperties": false
         }
       ]
+    },
+    "colorPalette": {
+      "description": "A color the PRNG picks from a palette. Constraints can tie the pick to other colors.",
+      "type": "object",
+      "properties": {
+        "values": {
+          "description": "The list of hex color values the PRNG can choose from. The order carries meaning for a user who sets the `*ColorOrder` render option to `fixed` without colors of their own: the palette is then used in exactly this order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/hexColor"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "notEqualTo": {
+          "description": "A list of other color names. The selected color value must differ from the color values selected in those colors. If no candidate differs from all of them, the rule is ignored and every candidate stays available. The schema does not prevent cycles (e.g. `a` notEqualTo `b` and `b` notEqualTo `a`). Renderers report a cycle when they resolve one of its colors.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/colorName"
+          },
+          "maxItems": 64
+        },
+        "contrastTo": {
+          "description": "The name of another color. When specified, the PRNG is not used for selection — instead, the color value with the highest contrast against the selected color value of the referenced color is chosen. The schema does not prevent cycles (e.g. `a` contrastTo `b` and `b` contrastTo `a`). Renderers report a cycle when they resolve one of its colors.",
+          "$ref": "#/definitions/colorName"
+        },
+        "minContrast": {
+          "description": "Minimum WCAG 2.1 contrast ratio this color should keep to the colors selected in other color groups, keyed by the name of the group. A candidate has to meet all of them. If none does, the candidates that come closest are used.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/definitions/colorName"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 1,
+            "maximum": 21
+          },
+          "minProperties": 1,
+          "maxProperties": 64
+        }
+      },
+      "required": ["values"],
+      "additionalProperties": false
+    },
+    "colorDerived": {
+      "description": "A color calculated from another one: the hue stays, lightness and chroma change. It needs no palette and no PRNG draw, and it follows the colors a user sets for its source. The calculation happens in OKLab. When the source is a gradient, every stop is calculated. Colors that leave the sRGB range lose chroma until they fit.",
+      "type": "object",
+      "properties": {
+        "derivedFrom": {
+          "description": "The name of the color to calculate from. It must be a color of this `colors` map that has `values`. The schema cannot check this. Renderers reject anything else when they load the definition.",
+          "$ref": "#/definitions/colorName"
+        },
+        "toward": {
+          "description": "The name of the color whose lightness is the target, usually `background`. Its hue has no influence. It must be `background` or a color of this `colors` map, and a color of the map must have `values`. The schema cannot check this. Renderers reject anything else when they load the definition. When the target is a gradient, its first color counts. When it has no color, the target is white. Requires a `lightness` of 0 or more.",
+          "$ref": "#/definitions/colorName"
+        },
+        "lightness": {
+          "description": "How far the lightness moves to its target. 0 keeps it, 1 reaches the target. The target is the color in `toward`. Without `toward` it is white for positive and black for negative values.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "chroma": {
+          "description": "Factor for the chroma. 0 is gray, 1 keeps the chroma and is the default.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        }
+      },
+      "required": ["derivedFrom", "lightness"],
+      "dependencies": {
+        "toward": {
+          "properties": {
+            "lightness": {
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "safeUrl": {
       "description": "A URL restricted to HTTP and HTTPS protocols.",
@@ -1441,52 +1521,20 @@
       "maxProperties": 512
     },
     "colors": {
-      "description": "Named color palettes used by the avatar. The PRNG selects colors from these groups at render time. Color groups can define constraints such as contrast or exclusion rules. Keys must be `camelCaseName` identifiers.",
+      "description": "Named colors used by the avatar. A color is either a palette the PRNG picks from at render time, with optional constraints such as contrast or exclusion rules, or a color calculated from another one. Keys must be `camelCaseName` identifiers.",
       "type": "object",
       "propertyNames": {
         "$ref": "#/definitions/camelCaseName"
       },
       "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "values": {
-            "description": "The list of hex color values the PRNG can choose from. The order carries meaning for a user who sets the `*ColorOrder` render option to `fixed` without colors of their own: the palette is then used in exactly this order.",
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/hexColor"
-            },
-            "minItems": 1,
-            "maxItems": 128
+        "anyOf": [
+          {
+            "$ref": "#/definitions/colorPalette"
           },
-          "notEqualTo": {
-            "description": "A list of other color names. The selected color value must differ from the color values selected in those colors. If no candidate differs from all of them, the rule is ignored and every candidate stays available. The schema does not prevent cycles (e.g. `a` notEqualTo `b` and `b` notEqualTo `a`). Renderers report a cycle when they resolve one of its colors.",
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/colorName"
-            },
-            "maxItems": 64
-          },
-          "contrastTo": {
-            "description": "The name of another color. When specified, the PRNG is not used for selection — instead, the color value with the highest contrast against the selected color value of the referenced color is chosen. The schema does not prevent cycles (e.g. `a` contrastTo `b` and `b` contrastTo `a`). Renderers report a cycle when they resolve one of its colors.",
-            "$ref": "#/definitions/colorName"
-          },
-          "minContrast": {
-            "description": "Minimum WCAG 2.1 contrast ratio this color should keep to the colors selected in other color groups, keyed by the name of the group. A candidate has to meet all of them. If none does, the candidates that come closest are used.",
-            "type": "object",
-            "propertyNames": {
-              "$ref": "#/definitions/colorName"
-            },
-            "additionalProperties": {
-              "type": "number",
-              "exclusiveMinimum": 1,
-              "maximum": 21
-            },
-            "minProperties": 1,
-            "maxProperties": 64
+          {
+            "$ref": "#/definitions/colorDerived"
           }
-        },
-        "required": ["values"],
-        "additionalProperties": false
+        ]
       },
       "maxProperties": 512
     }
