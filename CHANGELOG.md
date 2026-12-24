@@ -13,6 +13,8 @@ library release line.
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-25
+
 The first stable release with `derivedFrom`. It is the same as 3.3.0-rc.1.
 
 ## [3.3.0-rc.1] - 2026-12-25
@@ -324,7 +326,8 @@ First stable release of the DiceBear style definition schema.
 - Distribution via npm and Composer (Packagist), plus a CDN with automatic
   versioning.
 
-[Unreleased]: https://github.com/dicebear/schema/compare/v3.3.0-rc.1...HEAD
+[Unreleased]: https://github.com/dicebear/schema/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/dicebear/schema/compare/v3.3.0-rc.1...v3.3.0
 [3.3.0-rc.1]: https://github.com/dicebear/schema/compare/v3.2.1...v3.3.0-rc.1
 [3.2.1]: https://github.com/dicebear/schema/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/dicebear/schema/compare/v3.1.0...v3.2.0
