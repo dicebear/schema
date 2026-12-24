@@ -13,6 +13,14 @@ library release line.
 
 ## [Unreleased]
 
+### Added
+
+- **`definition.json`:** `derivedFrom` in `colors`. Such a color has no palette.
+  It keeps the hue of another color and changes its `lightness` and `chroma`.
+  With `toward`, the lightness moves to that of a third color, usually the
+  background. Until now a pale tone of a color needed transparency, which mixes
+  in whatever lies below. Definitions that use it need DiceBear 12.
+
 ## [3.2.1] - 2026-12-17
 
 ### Security
