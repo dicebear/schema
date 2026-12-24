@@ -13,6 +13,8 @@ library release line.
 
 ## [Unreleased]
 
+The first stable release with `derivedFrom`. It is the same as 3.3.0-rc.1.
+
 ## [3.3.0-rc.1] - 2026-12-25
 
 ### Added
